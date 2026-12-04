@@ -517,8 +517,29 @@ function crumbs(p){return '<nav class="crumbs" aria-label="Путь"><a href="#"
 function viewPromo(){
   let h=crumbs(path(PROMO_ROOT));
   h+=`<div class="fhead"><div><h1>Промо артистов</h1><span class="meta">${plural(D.promo.length,'артист','артиста','артистов')} · ${plural(D.promo.reduce((s,a)=>s+a.videos.length,0),'ролик','ролика','роликов')} · ${plural(D.promo.reduce((s,a)=>s+a.posters.length,0),'афиша','афиши','афиш')}</span></div><div class="factions"><a class="btn" href="${folderUrl(PROMO_ROOT)}" target="_blank" rel="noopener">${ICON_EXT}Вся папка PROMO</a></div></div>`;
+  h+='<div class="filters" style="margin-top:16px">'+allCities().map(x=>`<a class="fchip" style="text-decoration:none" href="#city/${encodeURIComponent(x)}">Промо ${esc(x)}</a>`).join('')+'</div>';
   h+='<h3 class="blk">Артисты</h3><div class="artists">'+D.promo.map(a=>{const c=artistCover(a);const fm=new Set(a.posters.map(p=>p[2]));const miss=['4:5','1:1','9:16','16:9'].filter(x=>!fm.has(x));
     return `<a class="art" href="#${a.folder?enc(a.folder):'a-'+a.i}">${pv(c,a.name.slice(0,2))}<span class="cap"><b>${esc(a.name)}</b><small>${plural(a.videos.length,'ролик','ролика','роликов')} · ${plural(a.posters.length,'афиша','афиши','афиш')}${miss.length&&a.posters.length?' · нет '+miss.join(', '):''}${!a.posters.length?' · афиш нет':''}</small></span></a>`}).join('')+'</div>';
+  return h+foot()}
+
+function cityKey(c){return (c||'').toLowerCase().replace(/ё/g,'е')}
+function allCities(){const m=new Map();D.promo.forEach(a=>{a.videos.forEach(v=>v[4]&&m.set(cityKey(v[4]),v[4]));a.posters.forEach(x=>x[3]&&m.set(cityKey(x[3]),x[3]))});return [...m.values()]}
+function viewCity(c){
+  const k=cityKey(c),C=allCities().find(x=>cityKey(x)===k)||c;
+  const AR={'4:5':'4/5','1:1':'1/1','9:16':'9/16','16:9':'16/9'};
+  const L=D.promo.map(a=>({a,v:a.videos.filter(v=>cityKey(v[4])===k),p:a.posters.filter(x=>cityKey(x[3])===k)})).filter(o=>o.v.length||o.p.length);
+  const nv=L.reduce((s,o)=>s+o.v.length,0),np=L.reduce((s,o)=>s+o.p.length,0);
+  let h=crumbs(path(PROMO_ROOT));
+  h+=`<div class="fhead"><div><div class="eyebrow">Промо по городу</div><h1>${esc(C)}</h1><span class="meta">${plural(L.length,'артист','артиста','артистов')} · ${plural(nv,'ролик','ролика','роликов')} · ${plural(np,'афиша','афиши','афиш')}</span></div></div>`;
+  h+='<div class="filters" style="margin-top:16px">'+allCities().map(x=>`<a class="fchip" style="text-decoration:none" href="#city/${encodeURIComponent(x)}" aria-pressed="${cityKey(x)===k}">${esc(x)}</a>`).join('')+'</div>';
+  if(!L.length)return h+'<div class="missing"><b>Пока пусто</b>Для этого города промо ещё нет.</div>'+foot();
+  const vt=v=>`<a class="tile vid" href="${fileUrl(v[0])}" target="_blank" rel="noopener" title="${esc(v[1])}">${pv(v[5],'Видео',PLAY)}<span class="cap"><b>${esc(v[1])}</b><small>${esc(v[2])}</small></span></a>`;
+  h+=L.map(({a,v,p})=>{const vert=v.filter(x=>x[2]==='9:16'),hor=v.filter(x=>x[2]!=='9:16');
+    let s=`<h3 class="blk"><a style="color:inherit;text-decoration:none" href="#${a.folder?enc(a.folder):'a-'+a.i}">${esc(a.name)}</a> <span class="meta">${plural(v.length,'ролик','ролика','роликов')} · ${plural(p.length,'афиша','афиши','афиш')}</span></h3>`;
+    if(vert.length)s+=`<div class="subh">Вертикальные 9:16 <span class="meta">${vert.length}</span></div><div class="vids">${vert.map(vt).join('')}</div>`;
+    if(hor.length)s+=`<div class="subh">Горизонтальные 16:9 <span class="meta">${hor.length}</span></div><div class="vids w">${hor.map(vt).join('')}</div>`;
+    ['4:5','1:1','9:16','16:9'].forEach(f=>{const P=p.filter(x=>x[2]===f);if(P.length)s+=`<div class="subh">Афиши ${f} <span class="meta">${P.length}</span></div><div class="pgrid f${f.replace(':','x')}">`+P.map(x=>`<a class="tile poster" style="--ar:${AR[f]}" href="${fileUrl(x[0])}" target="_blank" rel="noopener" title="${esc(x[1])}">${pv(x[4],'JPG')}<span class="cap"><b>${esc(x[1])}</b><small>${f}</small></span></a>`).join('')+'</div>'});
+    return s}).join('');
   return h+foot()}
 
 let cityF={};
@@ -766,6 +787,7 @@ function route(){
   else if(v==='tz'||v.startsWith('tz/'))html=viewTZ(v);
   else if(v==='new')html=viewNew();
   else if(v==='psd')html=viewPSD();
+  else if(v.startsWith('city/')){cur=PROMO_ROOT;html=viewCity(decodeURIComponent(v.slice(5)))}
   else if(v.startsWith('a-')&&D.promo[+v.slice(2)]){cur=PROMO_ROOT;html=viewArtist(D.promo[+v.slice(2)])}
   else if(v.startsWith('f-')){cur=dec(v);html=viewFolder(cur)}
   else html=viewHome();
