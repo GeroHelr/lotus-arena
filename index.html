@@ -530,8 +530,14 @@ function viewCity(c){
   const L=D.promo.map(a=>({a,v:a.videos.filter(v=>cityKey(v[4])===k),p:a.posters.filter(x=>cityKey(x[3])===k)})).filter(o=>o.v.length||o.p.length);
   const nv=L.reduce((s,o)=>s+o.v.length,0),np=L.reduce((s,o)=>s+o.p.length,0);
   let h=crumbs(path(PROMO_ROOT));
-  h+=`<div class="fhead"><div><div class="eyebrow">Промо по городу</div><h1>${esc(C)}</h1><span class="meta">${plural(L.length,'артист','артиста','артистов')} · ${plural(nv,'ролик','ролика','роликов')} · ${plural(np,'афиша','афиши','афиш')}</span></div></div>`;
+  h+=`<div class="fhead"><div><div class="eyebrow">Все материалы по городу</div><h1>${esc(C)}</h1><span class="meta">${plural(L.length,'артист','артиста','артистов')} · ${plural(nv,'ролик','ролика','роликов')} · ${plural(np,'афиша','афиши','афиш')}</span></div></div>`;
   h+='<div class="filters" style="margin-top:16px">'+allCities().map(x=>`<a class="fchip" style="text-decoration:none" href="#city/${encodeURIComponent(x)}" aria-pressed="${cityKey(x)===k}">${esc(x)}</a>`).join('')+'</div>';
+  const RC=ROOTS.find(r=>cityKey(r.title)===k);
+  const CF=Object.keys(F).filter(id=>cityKey(F[id].t).includes(k)&&!(PROMO_ROOT&&path(id).some(a=>a.id===PROMO_ROOT))&&!(RC&&path(id).some(a=>a.id===RC.id))&&!path(id).slice(0,-1).some(a=>cityKey(F[a.id]&&F[a.id].t).includes(k)));
+  const card=(c,sub)=>{const n=(KIDS[c]||[]).length,nf=(BYP[c]||[]).length;return `<a class="card" href="#${enc(c)}"><span class="ic">${ICON_FOLDER}</span><span class="t"><b title="${esc(F[c].t)}">${esc(sub||F[c].t)}</b><small>${[n?plural(n,'папка','папки','папок'):'',nf?plural(nf,'файл','файла','файлов'):''].filter(Boolean).join(' · ')||'пусто'}</small></span></a>`};
+  const RK=RC?(KIDS[RC.id]||[]):[];
+  if(RK.length||CF.length){h+=`<h3 class="blk">Материалы города</h3><div class="grid">`+RK.map(c=>card(c)).join('')+CF.map(c=>card(c,path(c).slice(0,-1).map(a=>nm(F[a.id]||{t:''})).filter(Boolean).slice(-1).concat(nm(F[c])).join(' · '))).join('')+'</div>'}
+  if(L.length)h+=`<h3 class="blk" style="margin-top:28px">Промо артистов</h3>`;
   if(!L.length)return h+'<div class="missing"><b>Пока пусто</b>Для этого города промо ещё нет.</div>'+foot();
   const vt=v=>`<a class="tile vid" href="${fileUrl(v[0])}" target="_blank" rel="noopener" title="${esc(v[1])}">${pv(v[5],'Видео',PLAY)}<span class="cap"><b>${esc(v[1])}</b><small>${esc(v[2])}</small></span></a>`;
   h+=L.map(({a,v,p})=>{const vert=v.filter(x=>x[2]==='9:16'),hor=v.filter(x=>x[2]!=='9:16');
