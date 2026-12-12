@@ -21,6 +21,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lotus Arena">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head><body></head><body>
 <title>Lotus Arena Материалы</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,7 +319,6 @@ body.home .side{display:none}body.home .shell{grid-template-columns:minmax(0,1fr
 .tz-card{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 body.tz-dragging{cursor:grabbing}
 </style>
-</head><body>
 
 <header class="top">
   <div class="top-in">
@@ -830,7 +831,8 @@ window.GATE.then(()=>fetch('data.json',{cache:'no-store'})).then(r=>{if(!r.ok)th
 const BUILD='20261128154015';(function(){async function chk(){try{const r=await fetch(location.href.split('#')[0].split('?')[0]+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!document.body.classList.contains('tz-dragging')&&!document.querySelector('form.tz-form'))location.reload()}catch(e){}}setTimeout(chk,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,10*60e3)})();
 </script>
 
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+</body></html><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
 #pushbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:0;background:#e84a8a;color:#fff;font:600 14px var(--f-body,system-ui);box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
 #pushbtn[hidden]{display:none}#pushtip{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:30;max-width:420px;margin-left:auto;background:var(--surface,#1a1628);color:var(--fg,#fff);border:1px solid var(--line,#333);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.35)}#pushtip[hidden]{display:none}
